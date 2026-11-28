@@ -1,9 +1,9 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
 import { pool } from "../../config/db";
 import { Result } from "pg";
 
-const signupUser=async(req:Request,res:Response)=>{
+const signupUser=async(req:Request,res:Response,next:NextFunction)=>{
 
     try {
         const result= await authService.signupUserIntoDB(req.body)
@@ -12,29 +12,22 @@ const signupUser=async(req:Request,res:Response)=>{
         message:"user register successfully",
         data:result.rows[0]
         })
-    } catch (error:any) {
-        res.status(404).json({
-            success:false,
-            message:"user not found",
-            error:error?.message
-        })
+    } catch (error) {
+       next(error)
     }
 }
 
-const loginUser= async(req:Request,res:Response)=>{
-       const result=await authService.loginUserIntoDB(req.body)
+const loginUser= async(req:Request,res:Response,next:NextFunction)=>{
+      
    try {
+     const result=await authService.loginUserIntoDB(req.body)
     res.status(200).json({
         success:true,
         message:"login successfully",
         data:result
     })
-   } catch (error:any) {
-        res.status(404).json({
-            success:false,
-            message:"user not found",
-            error:error?.message
-        })
+   } catch (error) {
+      next(error)
     }
 }
 

@@ -1,19 +1,26 @@
-import { Result } from "pg";
+
 import { pool } from "../../config/db";
 import type { AUInterface, LOGInterface } from "./auth.interface";
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import config from "../../config/env";
+import AppError from "../../utils/AppError";
 const signupUserIntoDB= async(payload:AUInterface)=>{
     const {name,email,password,role="attendee"}=payload
 
+    if(!name || !email || !password){
+        throw new AppError(400,"Please all fileds are required")
+    }
+    if(role !=="attendee" && role!=="organizer"){
+        throw new AppError(400,"Invalid Role")
+    }
     const user= await pool.query(`
         SELECT id FROM users WHERE email=$1`,[email])
 
        
 
     if(user.rows.length>0){
-        throw new Error ("email already registered")
+        throw new AppError(409,"email already registered")
 
     }
 
@@ -33,7 +40,7 @@ const loginUserIntoDB= async(payload:LOGInterface)=>{
     const {email,password}=payload
 
     if(!email || !password){
-        throw new Error ("email & password required")
+        throw new AppError(400,"email & password required")
     }
 
      const user= await pool.query(`
@@ -42,14 +49,15 @@ const loginUserIntoDB= async(payload:LOGInterface)=>{
         `,[email])
 
    if(user.rows.length===0){
-        throw new Error("Invelid email or password")
+        throw new AppError(401,"Invelid email or password")
 }
    
+
 const matchPassword= await bcrypt.compare(password,user.rows[0].password)
 
 
 if(!matchPassword){
-     throw new Error("Invelid email or password")
+     throw new AppError(401,"Invelid email or password")
 }
 
 const jwtPayload={
