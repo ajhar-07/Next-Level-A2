@@ -80,5 +80,27 @@ try {
 }
 
 }
+const DeleteEvent= async(req:Request,res:Response,next:NextFunction)=>{
+try {
+    const id=Number(req.params.id)
 
-export const eventController={createEvent,getAllEvents,getSingleEvent,updateEvent}
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, "Invalid ID")}
+
+   const eventResult= await eventService.getSingleEventFromDB(id)
+   if(eventResult.rows[0].organizer_id !==req.user?.id){
+    throw new AppError(403,"you are not authorized to delete this event")
+   }
+   const result= await eventService.deleteEventFromDB(id)
+    res.status(200).json({
+        success:true,
+        message:"Event Deleted successfully",
+        data:result.rows[0]
+    })
+} catch (error) {
+    next(error)
+}
+
+}
+
+export const eventController={createEvent,getAllEvents,getSingleEvent,updateEvent,DeleteEvent}

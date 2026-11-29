@@ -8,5 +8,5 @@ router.post('/', Auth("organizer"),eventController.createEvent)
 router.get('/',eventController.getAllEvents)
 router.get('/:id',eventController.getSingleEvent)
 router.patch('/:id',Auth("organizer"),eventController.updateEvent)
-
+router.delete('/:id',Auth("organizer"),eventController.DeleteEvent)
 export const eventRouter=router

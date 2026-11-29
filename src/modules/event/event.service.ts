@@ -81,4 +81,21 @@ const updateEventIntoDB= async(payload:IUpdateEvent,id:number)=>{
 
                 return result
 }
-export const eventService={createEventIntoDB,getAllEventsFromDB,getSingleEventFromDB,updateEventIntoDB}
+
+const deleteEventFromDB=async(id:number)=>{
+       const bookingResult= await pool.query(
+        `
+        SELECT id FROM bookings WHERE event_id=$1 AND status='confirmed'
+        `,[id]
+       )
+
+       if(bookingResult.rows.length>0){
+        throw new AppError(400,"you cannot delete the event with confirm bookings")
+       }
+      
+       const result= await pool.query(`
+        
+        DELETE FROM events WHERE id=$1 RETURNING *`,[id])
+        return result
+}
+export const eventService={createEventIntoDB,getAllEventsFromDB,getSingleEventFromDB,updateEventIntoDB,deleteEventFromDB}
