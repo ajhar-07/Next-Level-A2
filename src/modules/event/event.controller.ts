@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { eventService } from './event.service';
 import { Result } from 'pg';
+import AppError from "../../utils/AppError";
 
 const createEvent=async(req:Request,res:Response,next:NextFunction)=>{
 try {
@@ -21,7 +22,7 @@ try {
 const getAllEvents=async(req:Request,res:Response,next:NextFunction)=>{
     try {
         
-        const result= await eventService.getAllUserFromDB()
+        const result= await eventService.getAllEventsFromDB()
          res.status(200).json({
             success:true,
             message:"All Events founded successfully",
@@ -39,19 +40,11 @@ const getSingleEvent=async(req:Request,res:Response,next:NextFunction)=>{
         const id=Number(req.params.id)
 
       if(!Number.isInteger(id) || id<=0){
-         return res.status(400).json({
-            success:false,
-            message:"Invalid ID"
-        })
+
+          throw new AppError(400, "Invalid ID");
      }
         const result= await eventService.getSingleEventFromDB(id)
     
-        if(!result.rows[0]){
-        return res.status(404).json({
-            success:false,
-            message:"Event not found"
-        })
-     }
 
     
 
@@ -65,4 +58,27 @@ const getSingleEvent=async(req:Request,res:Response,next:NextFunction)=>{
     }
 }
 
-export const eventController={createEvent,getAllEvents,getSingleEvent}
+const updateEvent= async(req:Request,res:Response,next:NextFunction)=>{
+try {
+    const id=Number(req.params.id)
+
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, "Invalid ID")}
+
+   const eventResult= await eventService.getSingleEventFromDB(id)
+   if(eventResult.rows[0].organizer_id !==req.user?.id){
+    throw new AppError(403,"you are not authorized to update this event")
+   }
+   const result= await eventService.updateEventIntoDB(req.body,id)
+    res.status(200).json({
+        success:true,
+        message:"Event updated successfully",
+        data:result.rows[0]
+    })
+} catch (error) {
+    next(error)
+}
+
+}
+
+export const eventController={createEvent,getAllEvents,getSingleEvent,updateEvent}
