@@ -45,7 +45,7 @@ const createBookingIntoDB=async(payload:IBooking,attendee_id:number)=>{
             const bookingResult= await client.query(`
                 INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status)
                 VALUES($1,$2,$3,
-                 (SELECT price FROM events WHERE id = $1) * $3,
+                 (SELECT price FROM events WHERE id = $1) * $3::INTEGER,
                 'confirmed'
             )
                 RETURNING * 
@@ -64,4 +64,15 @@ const createBookingIntoDB=async(payload:IBooking,attendee_id:number)=>{
     }
 }
 
-export const bookingService={createBookingIntoDB}
+const getMyBookingsFromDB= async(attendee_id:number)=>{
+const result= await pool.query(`
+    
+    SELECT bookings.*,json_build_object(
+    'id',events.id,
+    'title',events.title,
+    'date',events.date,
+    'location',events.location) AS event FROM bookings JOIN events ON bookings.event_id=events.id
+    WHERE  bookings.attendee_id = $1 ORDER BY  bookings.created_at DESC`,[attendee_id])
+return result 
+}
+export const bookingService={createBookingIntoDB,getMyBookingsFromDB}

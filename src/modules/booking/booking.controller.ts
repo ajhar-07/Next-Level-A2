@@ -17,5 +17,17 @@ try {
 }
 
 }
+const getBookings= async(req:Request,res:Response,next:NextFunction)=>{
 
-export const bookingController={createBooking}
+    try {
+        const result= await bookingService.getMyBookingsFromDB(req.user!.id)
+        res.status(200).json({
+            success:true,
+            message:"all bookings founded successfully",
+            data:result.rows
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+export const bookingController={createBooking,getBookings}
