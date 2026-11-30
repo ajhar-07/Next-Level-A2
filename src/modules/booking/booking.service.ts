@@ -75,4 +75,56 @@ const result= await pool.query(`
     WHERE  bookings.attendee_id = $1 ORDER BY  bookings.created_at DESC`,[attendee_id])
 return result 
 }
-export const bookingService={createBookingIntoDB,getMyBookingsFromDB}
+
+const cancelBookingFromDB=async(id:number,attendee_id:number)=>{
+const client= await pool.connect()
+try {
+    await client.query("BEGIN")
+    const bookingResult=await client.query(`
+        SELECT bookings.*,
+        events.date AS event_date FROM bookings
+        JOIN events ON bookings.event_id=events.id WHERE bookings.id=$1
+        FOR UPDATE OF bookings,events
+        `,[id])
+
+        if(!bookingResult.rows[0]){
+            throw new AppError(404,"Booking not found")
+        }
+
+        if(bookingResult.rows[0].attendee_id !== attendee_id){
+            throw new AppError(403,"You are not authorized to cancel this booking")
+        }
+
+        if(bookingResult.rows[0].status==="cancelled"){
+            throw new AppError(409,"Booking already cancelled")
+        }
+
+        if(new Date(bookingResult.rows[0].event_date).getTime()<=Date.now()){
+
+            throw new AppError(400,"cannot cancel booking after event has started")
+        }
+
+        const result= await client.query(`
+            UPDATE bookings SET status='cancelled',
+               updated_at=NOW() WHERE id=$1
+               RETURNING id, event_id, attendee_id, tickets_booked,
+            total_price, status, created_at, updated_at`,[id])
+
+            await client.query(`
+                UPDATE events SET available_seats = available_seats + $1,
+                  updated_at = NOW() WHERE id=$2`,
+                [bookingResult.rows[0].tickets_booked,bookingResult.rows[0].event_id])
+
+                await client.query("COMMIT")
+                return result
+                      
+} catch (error) {
+      await client.query("ROLLBACK")
+    throw error
+}
+finally{
+     client.release()
+}
+
+}
+export const bookingService={createBookingIntoDB,getMyBookingsFromDB,cancelBookingFromDB}
