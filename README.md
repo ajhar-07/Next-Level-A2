@@ -237,9 +237,6 @@ You can test the API endpoints using:
 
 For protected endpoints, include a valid JWT access token in the Authorization header.
 
-## Deployment
-
-**Live API URL:** Add your deployed backend URL here.
 
 ## Author
 
