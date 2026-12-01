@@ -240,12 +240,27 @@ For protected endpoints, include a valid JWT access token in the Authorization h
 
 ## Author
 
+## Live Deployment
+
+**Live API URL:** https://next-level-a2-eight.vercel.app/
+
+**Base API URL:**
+```text
+https://next-level-a2-eight.vercel.app/api/v1
+```
+
+The EventHive backend API is deployed on Vercel and publicly accessible.
+
+You can use the live API URL with Postman or Thunder Client to test the available endpoints.
+
 **Fahim Ajhar**
 
 - GitHub: [https://github.com/ajhar-07](https://github.com/ajhar-07)
 - LinkedIn: [https://www.linkedin.com/in/fahim-ajhar/](https://www.linkedin.com/in/fahim-ajhar/)
 
 ---
+
+
 
 If you find this project useful, feel free to explore the repository.
 
