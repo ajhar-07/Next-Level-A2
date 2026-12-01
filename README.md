@@ -261,6 +261,29 @@ You can use the live API URL with Postman or Thunder Client to test the availabl
 ---
 
 
+## Environment Variables
+
+Create a `.env` file in the root directory and add the following environment variables:
+
+```env
+PORT=3000
+JWT_SECRET=your_jwt_secret
+DATABASE_URL=your_database_url
+JWT_EXPIRES_IN=7d
+```
+
+For reference, a `.env.example` file is included in the project.
+
+**Note:** Never share your actual `.env` file or expose your database credentials and JWT secret publicly.
+
+
+
+## Interview Video
+
+The project interview video is available at the following link:
+
+**Interview Video:** [Watch Interview Video](https://drive.google.com/file/d/1jO8NxrEgj_1qxHU2eTxNYeC3nzoZjBiT/view?usp=sharing)
+
 
 If you find this project useful, feel free to explore the repository.
 
